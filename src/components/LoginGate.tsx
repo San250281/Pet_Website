@@ -46,16 +46,18 @@ export default function LoginGate({ onLoginSuccess }: LoginGateProps) {
       color: 'bg-emerald-50 border-emerald-100 hover:border-emerald-400 text-emerald-700'
     },
     {
-      email: 'admin@paws.com',
+      email: 'itritugupta@gmail.com',
       password: 'password',
-      name: 'Simulated Admin',
+      name: 'Itritu Gupta',
       role: 'admin' as const,
-      label: 'Platform Administrator',
+      label: 'System Admin (itritugupta)',
       icon: Shield,
-      desc: 'View comprehensive revenue logs & override data',
+      desc: 'Authorized Admin console observer',
       color: 'bg-amber-50 border-amber-100 hover:border-amber-400 text-amber-700'
     }
   ];
+
+  const AUTHORIZED_ADMINS = ['itritugupta@gmail.com', 'game.rewardyn@gmail.com'];
 
   const handleQuickLogin = (email: string, pass: string, name: string, role: 'customer' | 'provider' | 'admin') => {
     setEmailInput(email);
@@ -78,16 +80,31 @@ export default function LoginGate({ onLoginSuccess }: LoginGateProps) {
       return;
     }
 
-    // Determine role by email pattern during simulation (or general default)
+    const normalizedEmail = emailInput.trim().toLowerCase();
+
+    // Enforce Admin logic
     let assignedRole: 'customer' | 'provider' | 'admin' = 'customer';
+    
+    if (AUTHORIZED_ADMINS.includes(normalizedEmail)) {
+      assignedRole = 'admin';
+    } else {
+      // If the email doesn't belong to the whitelist, block any administrative ingress
+      if (normalizedEmail.includes('admin')) {
+        setErrorMessage('Access Denied: Only itritugupta@gmail.com and game.rewardyn@gmail.com are authorized as admin accounts.');
+        return;
+      }
+    }
+
+    if (assignedRole !== 'admin') {
+      if (normalizedEmail.includes('sarah') || normalizedEmail.includes('provider') || normalizedEmail.includes('marcus')) {
+        assignedRole = 'provider';
+      }
+    }
+
     let assignedName = emailInput.split('@')[0];
     assignedName = assignedName.charAt(0).toUpperCase() + assignedName.slice(1);
-
-    if (emailInput.toLowerCase().includes('admin')) {
-      assignedRole = 'admin';
-    } else if (emailInput.toLowerCase().includes('sarah') || emailInput.toLowerCase().includes('provider') || emailInput.toLowerCase().includes('marcus')) {
-      assignedRole = 'provider';
-    }
+    if (normalizedEmail === 'itritugupta@gmail.com') assignedName = 'Itritu Gupta';
+    if (normalizedEmail === 'game.rewardyn@gmail.com') assignedName = 'Rewards Admin';
 
     setIsSuccessAnimated(true);
     setTimeout(() => {
@@ -104,10 +121,23 @@ export default function LoginGate({ onLoginSuccess }: LoginGateProps) {
       return;
     }
 
+    const normalizedEmail = signUpEmail.trim().toLowerCase();
+
+    // Block non-authorized admin account role registrations
+    if (signUpRole === 'admin' && !AUTHORIZED_ADMINS.includes(normalizedEmail)) {
+      setErrorMessage('Authorization Error: Only itritugupta@gmail.com and game.rewardyn@gmail.com can register or log in with Admin access.');
+      return;
+    }
+
+    // Force role upgrade if registering with whitelisted emails
+    let actualRole = signUpRole;
+    if (AUTHORIZED_ADMINS.includes(normalizedEmail)) {
+      actualRole = 'admin';
+    }
+
     setIsSuccessAnimated(true);
     setTimeout(() => {
-      // Auto success login with sign up attributes
-      onLoginSuccess(signUpEmail, signUpName, signUpRole);
+      onLoginSuccess(signUpEmail, signUpName, actualRole);
     }, 800);
   };
 

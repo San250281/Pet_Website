@@ -72,6 +72,17 @@ export default function CustomerBooking({ onStateUpdate, activeBookingId, setAct
   // Created Confirmation ID
   const [confirmedBookingId, setConfirmedBookingId] = useState<string>('');
 
+  // Razorpay integration simulation states
+  const [razorpayOpen, setRazorpayOpen] = useState<boolean>(false);
+  const [razorpayStep, setRazorpayStep] = useState<'methods' | 'processing' | 'success'>('methods');
+  const [razorpaySelectedMethod, setRazorpaySelectedMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
+  const [razorpayUpiVal, setRazorpayUpiVal] = useState<string>('');
+  const [razorpayCardNo, setRazorpayCardNo] = useState<string>('');
+  const [razorpayExpiryVal, setRazorpayExpiryVal] = useState<string>('');
+  const [razorpayCvvVal, setRazorpayCvvVal] = useState<string>('');
+  const [razorpayBank, setRazorpayBank] = useState<string>('HDFC Bank');
+  const [razorpayPaymentId, setRazorpayPaymentId] = useState<string>('');
+
   // Refresh DB states
   const refreshLocalState = () => {
     setPets(getPets());
@@ -167,45 +178,73 @@ export default function CustomerBooking({ onStateUpdate, activeBookingId, setAct
     setStep(step - 1);
   };
 
-  // Submit Final Booking & Pay
+  // Submit Final Booking & Pay via Razorpay
   const handleFinalCheckout = () => {
     if (!selectedCategory || !selectedPetId || !selectedPackageId || !selectedProviderId || !selectedDate || !selectedTime) {
       alert('Some booking values are missing. Please step back and verify.');
       return;
     }
 
-    const created = createBooking({
-      petId: selectedPetId,
-      serviceType: selectedCategory,
-      packageId: selectedPackageId,
-      packageName: selectedPackage?.name || 'Standard Package',
-      providerId: selectedProviderId,
-      date: selectedDate,
-      timeSlot: selectedTime,
-      recurringOption: recurringOption,
-      addressId: addressOption,
-      customAddress: addressOption === 'new' ? customAddress : (addressOption === 'saved' ? 'Sunny Paws Villa, Apt 4B' : 'My Current GPS Coordinates'),
-      price: finalPrice,
-      durationMin: selectedPackage?.durationMin || 60,
-      paymentMethod: paymentOption,
-      noteType,
-      noteContent
-    });
+    // Initialize Razorpay state based on layout fields
+    setRazorpayUpiVal(upiId || 'user@paytm');
+    setRazorpayCardNo(cardNumber || '4111 2222 3333 4444');
+    setRazorpayExpiryVal(cardExpiry || '12/29');
+    setRazorpayCvvVal(cardCvv || '888');
+    setRazorpaySelectedMethod(paymentOption === 'UPI' ? 'upi' : (paymentOption === 'Net Banking' ? 'netbanking' : 'card'));
+    setRazorpayStep('methods');
+    setRazorpayOpen(true);
+  };
 
-    setConfirmedBookingId(created.id);
-    setStep(11); // Step 11: Confirmation Screen
-    onStateUpdate(); // trigger parent refresh (updates provider & admin real-time screens)
+  // Perform active payment processing imitation
+  const handleRazorpayAuthorize = () => {
+    setRazorpayStep('processing');
     
-    // Clear wizard state except confirmed ID
-    setSelectedCategory(null);
-    setSelectedPetId('');
-    setSelectedPackageId('');
-    setSelectedDate('');
-    setSelectedTime('');
-    setSelectedProviderId('');
-    setNoteContent('');
-    setRecurringOption('none');
-    setCustomAddress('');
+    setTimeout(() => {
+      // Generate a mock Razorpay Payment Signature/ID
+      const r_pay_id = `pay_${Math.random().toString(36).substring(2, 14).toUpperCase()}`;
+      setRazorpayPaymentId(r_pay_id);
+      
+      const created = createBooking({
+        petId: selectedPetId,
+        serviceType: selectedCategory!,
+        packageId: selectedPackageId,
+        packageName: selectedPackage?.name || 'Standard Package',
+        providerId: selectedProviderId,
+        date: selectedDate,
+        timeSlot: selectedTime,
+        recurringOption: recurringOption,
+        addressId: addressOption,
+        customAddress: addressOption === 'new' ? customAddress : (addressOption === 'saved' ? 'Sunny Paws Villa, Apt 4B' : 'My Current GPS Coordinates'),
+        price: finalPrice,
+        durationMin: selectedPackage?.durationMin || 60,
+        paymentMethod: `Razorpay (${razorpaySelectedMethod.toUpperCase()}) - ${r_pay_id}`,
+        noteType,
+        noteContent
+      });
+
+      // Transition to success screen of Razorpay
+      setRazorpayStep('success');
+
+      // Auto-step into confirmation step 11 after a delay
+      setTimeout(() => {
+        setConfirmedBookingId(created.id);
+        setRazorpayOpen(false);
+        setStep(11); // Step 11: Confirmation Screen
+        onStateUpdate(); // trigger parent refresh
+        
+        // Clear wizard state except confirmed ID
+        setSelectedCategory(null);
+        setSelectedPetId('');
+        setSelectedPackageId('');
+        setSelectedDate('');
+        setSelectedTime('');
+        setSelectedProviderId('');
+        setNoteContent('');
+        setRecurringOption('none');
+        setCustomAddress('');
+      }, 1000);
+
+    }, 2000);
   };
 
   // Handle Rescheduling Execution
@@ -1530,6 +1569,188 @@ export default function CustomerBooking({ onStateUpdate, activeBookingId, setAct
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* RAZORPAY SECURITY OVERLAY DIALOG */}
+      {razorpayOpen && (
+        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
+            {/* Razorpay Brand Header Banner */}
+            <div className="bg-[#0b1b3d] text-white p-5 flex items-center justify-between border-b border-indigo-950">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-[#3399ff] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                  R
+                </div>
+                <div>
+                  <h4 className="font-black text-sm tracking-tight text-white flex items-center gap-1.5">
+                    Razorpay <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[8px] px-1.5 py-0.5 rounded uppercase font-bold tracking-widest leading-none">Sandbox</span>
+                  </h4>
+                  <p className="text-[9px] text-slate-400 font-medium">Secured by 256-bit AES protection</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">Amount Due</span>
+                <strong className="text-base text-[#3399ff] font-extrabold">₹{finalPrice}</strong>
+              </div>
+            </div>
+
+            {/* Simulated Live Razorpay Frame UI */}
+            {razorpayStep === 'methods' && (
+              <div className="p-5 space-y-4">
+                <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex justify-between items-center text-[10px] text-slate-500">
+                  <span>Merchant: <strong>Paws & Claws Care Engine Inc</strong></span>
+                  <span>Order: <strong>ord_ST{Date.now().toString().slice(-6)}</strong></span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block text-[9px] text-slate-400 font-extrabold uppercase tracking-wider">Choose Payment Route</span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { id: 'upi', label: 'UPI / QR', icon: '⚡' },
+                      { id: 'card', label: 'Card details', icon: '💳' },
+                      { id: 'netbanking', label: 'Netbanking', icon: '🏦' }
+                    ].map(tab => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setRazorpaySelectedMethod(tab.id as any)}
+                        className={`p-2.5 rounded-lg text-center border text-[11px] font-bold transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                          razorpaySelectedMethod === tab.id
+                            ? 'border-[#3399ff] bg-[#3399ff]/5 text-[#3399ff]'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="text-sm">{tab.icon}</span>
+                        <span>{tab.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Sub Forms for chosen modes */}
+                <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-100 min-h-[90px]">
+                  {razorpaySelectedMethod === 'upi' && (
+                    <div className="space-y-2 text-xs">
+                      <label className="block text-[9px] font-bold text-slate-400 uppercase">UPI Address (VPA)</label>
+                      <input
+                        type="text"
+                        value={razorpayUpiVal}
+                        onChange={e => setRazorpayUpiVal(e.target.value)}
+                        placeholder="yourname@upi"
+                        className="w-full text-xs bg-white border border-slate-200 rounded-lg p-2 focus:outline-[#3399ff]"
+                      />
+                      <p className="text-[9px] text-slate-400">Supported apps: BHIM UPI, GPay, Paytm, PhonePe</p>
+                    </div>
+                  )}
+
+                  {razorpaySelectedMethod === 'card' && (
+                    <div className="space-y-2.5 text-xs">
+                      <div className="grid grid-cols-1">
+                        <label className="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Card Number</label>
+                        <input
+                          type="text"
+                          value={razorpayCardNo}
+                          onChange={e => setRazorpayCardNo(e.target.value)}
+                          placeholder="4111 2222 3333 4444"
+                          className="w-full text-xs bg-white border border-slate-200 rounded-lg p-2 focus:outline-[#3399ff]"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Expiry</label>
+                          <input
+                            type="text"
+                            value={razorpayExpiryVal}
+                            onChange={e => setRazorpayExpiryVal(e.target.value)}
+                            placeholder="12/29"
+                            className="w-full text-xs bg-white border border-slate-200 rounded-lg p-2 focus:outline-[#3399ff]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">CVV Code</label>
+                          <input
+                            type="password"
+                            value={razorpayCvvVal}
+                            onChange={e => setRazorpayCvvVal(e.target.value)}
+                            placeholder="***"
+                            maxLength={3}
+                            className="w-full text-xs bg-white border border-slate-200 rounded-lg p-2 focus:outline-[#3399ff]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {razorpaySelectedMethod === 'netbanking' && (
+                    <div className="space-y-2 text-xs">
+                      <label className="block text-[9px] font-bold text-slate-400 uppercase">Popular Indian Banks</label>
+                      <select
+                        value={razorpayBank}
+                        onChange={e => setRazorpayBank(e.target.value)}
+                        className="w-full text-xs bg-white border border-[#3399ff] rounded-lg p-2 focus:outline-[#3399ff] text-slate-700"
+                      >
+                        <option value="HDFC Bank">HDFC Bank (Highly Preferred)</option>
+                        <option value="State Bank of India">State Bank of India (SBI)</option>
+                        <option value="ICICI Bank">ICICI Bank</option>
+                        <option value="Axis Bank">Axis Bank</option>
+                        <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRazorpayOpen(false)}
+                    className="flex-1 py-2.5 bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold hover:bg-slate-200/80 transition"
+                  >
+                    Cancel Payout
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRazorpayAuthorize}
+                    className="flex-1 py-2.5 bg-[#3399ff] hover:bg-[#2882db] text-white rounded-lg text-xs font-bold transition shadow-sm uppercase tracking-wide flex items-center justify-center gap-1"
+                  >
+                    Pay ₹{finalPrice} ⚡
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {razorpayStep === 'processing' && (
+              <div className="p-8 text-center space-y-4">
+                <div className="relative w-12 h-12 mx-auto">
+                  <div className="absolute inset-0 rounded-full border-4 border-slate-100" />
+                  <div className="absolute inset-0 rounded-full border-4 border-t-[#3399ff] animate-spin" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-sm text-slate-800">Processing Razorpay Transaction...</h4>
+                  <p className="text-[10px] text-slate-400 mt-1">Interfacing with API card authorization tokens securely...</p>
+                </div>
+                <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 max-w-[200px] mx-auto">
+                  <span className="text-[8px] font-mono text-slate-400 block uppercase">SECURE PORTAL ID</span>
+                  <span className="text-[9px] font-bold text-slate-600 font-mono tracking-wide">RAZORPAY_SANDBOX_V4</span>
+                </div>
+              </div>
+            )}
+
+            {razorpayStep === 'success' && (
+              <div className="p-8 text-center space-y-4">
+                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl shadow-xs font-bold animate-bounce">
+                  ✓
+                </div>
+                <div>
+                  <h4 className="font-black text-sm text-emerald-800">Payment Captured Successfully!</h4>
+                  <p className="text-[10px] text-slate-400 mt-1">Generated reference ticket in local database ledger.</p>
+                </div>
+                <div className="bg-emerald-50 text-emerald-800 p-2.5 rounded-lg border border-emerald-100 font-mono text-[9px] max-w-[240px] mx-auto">
+                  <strong>ID:</strong> {razorpayPaymentId || "pay_RPZ82u10a"}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

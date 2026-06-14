@@ -122,7 +122,7 @@ export interface BookingStatusHistory {
 export interface BookingPayment {
   id: string;
   bookingId: string;
-  paymentMethod: 'UPI' | 'Credit Card' | 'Debit Card' | 'Net Banking' | 'Wallet';
+  paymentMethod: string; // E.g. UPI, Credit Card, Razorpay with Transaction ID
   amount: number;
   status: 'pending' | 'success' | 'failed' | 'refunded';
   transactionId: string;

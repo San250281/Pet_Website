@@ -277,7 +277,7 @@ export function createBooking(data: {
   customAddress?: string;
   price: number;
   durationMin: number;
-  paymentMethod: 'UPI' | 'Credit Card' | 'Debit Card' | 'Net Banking' | 'Wallet';
+  paymentMethod: string;
   noteType: BookingNote['noteType'];
   noteContent: string;
 }): Booking {
