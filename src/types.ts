@@ -170,3 +170,50 @@ export interface NotificationLog {
   timestamp: string;
   type: 'info' | 'success' | 'warning' | 'error';
 }
+
+export interface CommunityComment {
+  id: string;
+  userName: string;
+  userEmail: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  petName: string;
+  petType: 'dog' | 'cat' | 'bird' | 'other';
+  petBreed: string;
+  caption: string;
+  photoUrl: string;
+  ownerName: string;
+  ownerEmail: string;
+  likesCount: number;
+  likedBy: string[]; // List of user emails who liked the post
+  comments: CommunityComment[];
+  createdAt: string;
+}
+
+export interface LocalMeetup {
+  id: string;
+  circleId: string;
+  title: string;
+  description: string;
+  date: string;
+  time: string;
+  locationName: string;
+  organizerName: string;
+  organizerEmail: string;
+  attendees: string[]; // List of user emails attending
+  createdAt: string;
+}
+
+export interface LocationCircle {
+  id: string;
+  cityName: string;
+  areaName: string;
+  description: string;
+  memberCount: number;
+  members: string[]; // List of user emails who joined
+}
+

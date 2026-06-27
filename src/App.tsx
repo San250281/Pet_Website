@@ -8,12 +8,16 @@ import ProviderDashboard from './components/ProviderDashboard';
 import AdminDashboard from './components/AdminDashboard';
 import NotificationCenter from './components/NotificationCenter';
 import LoginGate from './components/LoginGate';
+import CommunityBoard from './components/CommunityBoard';
 
 export default function App() {
   // Current active viewport ('customer' | 'provider' | 'admin')
   const [activeRole, setActiveRole] = useState<'customer' | 'provider' | 'admin'>(() => {
     return (localStorage.getItem('pet_booking_current_user_role') as any) || 'customer';
   });
+
+  // Current active view tab ('booking' | 'community')
+  const [activeTab, setActiveTab] = useState<'booking' | 'community'>('booking');
 
   // Trigger state increments to sync states across relative role changes
   const [dbTick, setDbTick] = useState<number>(0);
@@ -156,24 +160,66 @@ export default function App() {
           {/* LEFT COLUMN: PRIMARY MODULE BOARD (2/3 width) */}
           <div className="lg:col-span-8 space-y-8">
             
+            {/* SUB-TAB SELECTOR */}
+            <div className="flex bg-white border border-slate-200 p-1.5 rounded-2xl shadow-2xs gap-2">
+              <button
+                onClick={() => setActiveTab('booking')}
+                className={`flex-1 py-3 text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer ${
+                  activeTab === 'booking' 
+                    ? 'bg-indigo-600 text-white shadow-sm' 
+                    : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                }`}
+                role="tab"
+                aria-selected={activeTab === 'booking'}
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Booking Services & Dashboards</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('community')}
+                className={`flex-1 py-3 text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer relative ${
+                  activeTab === 'community' 
+                    ? 'bg-indigo-600 text-white shadow-sm' 
+                    : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                }`}
+                role="tab"
+                aria-selected={activeTab === 'community'}
+              >
+                <Sparkles className={`w-4 h-4 ${activeTab === 'community' ? 'text-amber-300' : 'text-amber-500'}`} />
+                <span>Pet Community Board</span>
+                <span className="absolute -top-1 -right-1 bg-indigo-500 text-white font-black text-[8px] px-2 py-0.5 rounded-full uppercase tracking-wider animate-bounce">
+                  New
+                </span>
+              </button>
+            </div>
+
             {/* MODULE PORTALS */}
-            {activeRole === 'customer' && (
-              <CustomerBooking 
-                onStateUpdate={handleStateUpdate}
-                activeBookingId={activeBookingId}
-                setActiveBookingId={setActiveBookingId}
-              />
-            )}
+            {activeTab === 'booking' ? (
+              <>
+                {activeRole === 'customer' && (
+                  <CustomerBooking 
+                    onStateUpdate={handleStateUpdate}
+                    activeBookingId={activeBookingId}
+                    setActiveBookingId={setActiveBookingId}
+                  />
+                )}
 
-            {activeRole === 'provider' && (
-              <ProviderDashboard 
-                onStateUpdate={handleStateUpdate}
-              />
-            )}
+                {activeRole === 'provider' && (
+                  <ProviderDashboard 
+                    onStateUpdate={handleStateUpdate}
+                  />
+                )}
 
-            {activeRole === 'admin' && (
-              <AdminDashboard 
-                onStateUpdate={handleStateUpdate}
+                {activeRole === 'admin' && (
+                  <AdminDashboard 
+                    onStateUpdate={handleStateUpdate}
+                  />
+                )}
+              </>
+            ) : (
+              <CommunityBoard 
+                currentUserName={currentUserName}
+                currentUserEmail={currentUserEmail}
               />
             )}
 

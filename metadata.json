@@ -1,6 +1,6 @@
 {
-  "name": "Centralized Service Booking Engine",
-  "description": "A centralized booking engine for pet services including Grooming, Boarding, Pet Sitting, Dog Walking, Training, and Vet Consultation.",
+  "name": "Paws & Claws Care Engine",
+  "description": "Unified Service booking & fulfillment center with an interactive community board for pet owners.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -12,7 +12,11 @@ import {
   NotificationLog,
   Pet,
   BookingStatus,
-  ServiceType
+  ServiceType,
+  CommunityPost,
+  CommunityComment,
+  LocalMeetup,
+  LocationCircle
 } from '../types';
 import { INITIAL_PETS, INITIAL_PROVIDERS, SERVICE_PACKAGES, TIME_SLOTS } from '../data/mockData';
 
@@ -29,13 +33,170 @@ const KEYS = {
   NOTES: 'pet_booking_notes',
   RESCHEDULES: 'pet_booking_reschedules',
   CANCELLATIONS: 'pet_booking_cancellations',
-  NOTIFICATIONS: 'pet_booking_notifications'
+  NOTIFICATIONS: 'pet_booking_notifications',
+  COMMUNITY_POSTS: 'pet_booking_community_posts',
+  LOCATION_CIRCLES: 'pet_booking_location_circles',
+  LOCAL_MEETUPS: 'pet_booking_local_meetups'
 };
 
 // Initial database seeding
 export function seedDatabase() {
   if (!localStorage.getItem(KEYS.PETS)) {
     localStorage.setItem(KEYS.PETS, JSON.stringify(INITIAL_PETS));
+  }
+
+  if (!localStorage.getItem(KEYS.COMMUNITY_POSTS)) {
+    const initialPosts: CommunityPost[] = [
+      {
+        id: 'post-1',
+        petName: 'Cooper',
+        petType: 'dog',
+        petBreed: 'Golden Retriever',
+        caption: 'Had the best day ever at the park today! Did some agility training and chased a bunch of tennis balls. 🎾🐾 #HappyPup #GoldenLife',
+        photoUrl: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=800',
+        ownerName: 'Aditya',
+        ownerEmail: 'aditya@example.com',
+        likesCount: 12,
+        likedBy: ['sarah@example.com', 'provider-1@example.com'],
+        comments: [
+          {
+            id: 'comment-1-1',
+            userName: 'Sarah Jenkins',
+            userEmail: 'sarah@example.com',
+            content: 'Cooper looks so happy! Let\'s plan a playdate soon! 🐶',
+            createdAt: new Date(Date.now() - 86400000).toISOString()
+          },
+          {
+            id: 'comment-1-2',
+            userName: 'Marcus Vance',
+            userEmail: 'provider-1@example.com',
+            content: 'Great form! He looks super healthy and active.',
+            createdAt: new Date(Date.now() - 43200000).toISOString()
+          }
+        ],
+        createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
+      },
+      {
+        id: 'post-2',
+        petName: 'Luna',
+        petType: 'cat',
+        petBreed: 'Ragdoll',
+        caption: 'Just supervising the human\'s work as usual. Keeping a close eye on the bird feeder outside too! 👀🐱 #CatSuperviser #RagdollsOfInstagram',
+        photoUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=800',
+        ownerName: 'Sarah Jenkins',
+        ownerEmail: 'sarah@example.com',
+        likesCount: 8,
+        likedBy: ['aditya@example.com'],
+        comments: [
+          {
+            id: 'comment-2-1',
+            userName: 'Aditya',
+            userEmail: 'aditya@example.com',
+            content: 'Classic supervisor cat. She has such gorgeous eyes!',
+            createdAt: new Date(Date.now() - 12 * 3600000).toISOString()
+          }
+        ],
+        createdAt: new Date(Date.now() - 86400000 * 4).toISOString()
+      },
+      {
+        id: 'post-3',
+        petName: 'Rocky',
+        petType: 'bird',
+        petBreed: 'Macaw',
+        caption: 'Singing my morning songs to wake up the whole house! 🦜✨ #TropicalVibes #MorningMelody',
+        photoUrl: 'https://images.unsplash.com/photo-1452570053594-1b985d6ea890?auto=format&fit=crop&q=80&w=800',
+        ownerName: 'Jessica Vance',
+        ownerEmail: 'jessica@example.com',
+        likesCount: 5,
+        likedBy: [],
+        comments: [],
+        createdAt: new Date(Date.now() - 86400000 * 5).toISOString()
+      }
+    ];
+    localStorage.setItem(KEYS.COMMUNITY_POSTS, JSON.stringify(initialPosts));
+  }
+
+  if (!localStorage.getItem(KEYS.LOCATION_CIRCLES)) {
+    const initialCircles: LocationCircle[] = [
+      {
+        id: 'circle-1',
+        cityName: 'Bangalore',
+        areaName: 'Cubbon Park Circle',
+        description: 'Sunday morning dog walkies, breed meetups, and pet care tips in Bangalore.',
+        memberCount: 28,
+        members: ['aditya@example.com', 'jessica@example.com']
+      },
+      {
+        id: 'circle-2',
+        cityName: 'Mumbai',
+        areaName: 'Bandra Marine Drive Circle',
+        description: 'Coastal walks, flat-faced cats, and sunset beach meetups in Bandra & Juhu.',
+        memberCount: 15,
+        members: ['sarah@example.com']
+      },
+      {
+        id: 'circle-3',
+        cityName: 'San Francisco',
+        areaName: 'Golden Gate Park Circle',
+        description: 'Bay Area canine explorers, park hikers, and dog beach runners.',
+        memberCount: 42,
+        members: ['sarah@example.com', 'aditya@example.com']
+      },
+      {
+        id: 'circle-4',
+        cityName: 'Delhi',
+        areaName: 'Lodi Garden Circle',
+        description: 'Friendly morning walks, parrot clubs, and local pet tips in South Delhi.',
+        memberCount: 19,
+        members: []
+      }
+    ];
+    localStorage.setItem(KEYS.LOCATION_CIRCLES, JSON.stringify(initialCircles));
+  }
+
+  if (!localStorage.getItem(KEYS.LOCAL_MEETUPS)) {
+    const initialMeetups: LocalMeetup[] = [
+      {
+        id: 'meetup-1',
+        circleId: 'circle-1',
+        title: 'Sunday Morning Wagging Walk',
+        description: 'Bring your dogs, cats, or birds (in carriers!) for our weekly walk around Cubbon Park. We will gather near the bandstand and take photos together!',
+        date: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0], // 2 days later
+        time: '08:00 AM',
+        locationName: 'Cubbon Park Bandstand, Bangalore',
+        organizerName: 'Aditya',
+        organizerEmail: 'aditya@example.com',
+        attendees: ['aditya@example.com', 'jessica@example.com'],
+        createdAt: new Date(Date.now() - 86400000).toISOString()
+      },
+      {
+        id: 'meetup-2',
+        circleId: 'circle-2',
+        title: 'Sunset Cat-Parent Chillout',
+        description: 'Let us meet up, share Persian & Ragdoll care experiences, and look at the beautiful sunset. Note: Cats are welcome but optional if they are shy!',
+        date: new Date(Date.now() + 86400000 * 4).toISOString().split('T')[0], // 4 days later
+        time: '05:30 PM',
+        locationName: 'Carter Road Promenade, Bandra, Mumbai',
+        organizerName: 'Sarah Jenkins',
+        organizerEmail: 'sarah@example.com',
+        attendees: ['sarah@example.com'],
+        createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
+      },
+      {
+        id: 'meetup-3',
+        circleId: 'circle-3',
+        title: 'Golden Gate Playdate & Picnic',
+        description: 'Chasing frisbees, sniffing flowers, and a cozy picnic. We will provide dog treats and healthy cat-nip bites!',
+        date: new Date(Date.now() + 86400000 * 1).toISOString().split('T')[0], // Tomorrow
+        time: '11:00 AM',
+        locationName: 'Hellman Hollow, Golden Gate Park, SF',
+        organizerName: 'Jessica Vance',
+        organizerEmail: 'jessica@example.com',
+        attendees: ['jessica@example.com', 'sarah@example.com'],
+        createdAt: new Date(Date.now() - 86400000 * 3).toISOString()
+      }
+    ];
+    localStorage.setItem(KEYS.LOCAL_MEETUPS, JSON.stringify(initialMeetups));
   }
 
   if (!localStorage.getItem(KEYS.AVAILABILITY)) {
@@ -691,3 +852,104 @@ function logStatusHistory(
   });
   saveItems(KEYS.HISTORY, history);
 }
+
+// COMMUNITY BOARD HELPER FUNCTIONS
+export function getCommunityPosts(): CommunityPost[] {
+  return getItems<CommunityPost>(KEYS.COMMUNITY_POSTS);
+}
+
+export function saveCommunityPost(post: CommunityPost): void {
+  const posts = getCommunityPosts();
+  posts.unshift(post); // Add new posts to the top
+  saveItems(KEYS.COMMUNITY_POSTS, posts);
+}
+
+export function likeCommunityPost(postId: string, userEmail: string): CommunityPost[] {
+  const posts = getCommunityPosts();
+  const index = posts.findIndex(p => p.id === postId);
+  if (index !== -1) {
+    const post = posts[index];
+    const likedIndex = post.likedBy.indexOf(userEmail);
+    if (likedIndex === -1) {
+      post.likedBy.push(userEmail);
+      post.likesCount += 1;
+    } else {
+      post.likedBy.splice(likedIndex, 1);
+      post.likesCount -= 1;
+    }
+    posts[index] = post;
+    saveItems(KEYS.COMMUNITY_POSTS, posts);
+  }
+  return posts;
+}
+
+export function addCommunityComment(postId: string, comment: CommunityComment): CommunityPost[] {
+  const posts = getCommunityPosts();
+  const index = posts.findIndex(p => p.id === postId);
+  if (index !== -1) {
+    posts[index].comments.push(comment);
+    saveItems(KEYS.COMMUNITY_POSTS, posts);
+  }
+  return posts;
+}
+
+// LOCATION COMMUNITIES & MEETUPS HELPERS
+export function getLocationCircles(): LocationCircle[] {
+  return getItems<LocationCircle>(KEYS.LOCATION_CIRCLES);
+}
+
+export function joinLocationCircle(circleId: string, userEmail: string): LocationCircle[] {
+  const circles = getLocationCircles();
+  const index = circles.findIndex(c => c.id === circleId);
+  if (index !== -1) {
+    const circle = circles[index];
+    const memberIndex = circle.members.indexOf(userEmail);
+    if (memberIndex === -1) {
+      circle.members.push(userEmail);
+      circle.memberCount += 1;
+    } else {
+      circle.members.splice(memberIndex, 1);
+      circle.memberCount -= 1;
+    }
+    circles[index] = circle;
+    saveItems(KEYS.LOCATION_CIRCLES, circles);
+  }
+  return circles;
+}
+
+export function createLocationCircle(circle: LocationCircle): LocationCircle[] {
+  const circles = getLocationCircles();
+  circles.push(circle);
+  saveItems(KEYS.LOCATION_CIRCLES, circles);
+  return circles;
+}
+
+export function getLocalMeetups(): LocalMeetup[] {
+  return getItems<LocalMeetup>(KEYS.LOCAL_MEETUPS);
+}
+
+export function createLocalMeetup(meetup: LocalMeetup): LocalMeetup[] {
+  const meetups = getLocalMeetups();
+  meetups.unshift(meetup);
+  saveItems(KEYS.LOCAL_MEETUPS, meetups);
+  return meetups;
+}
+
+export function toggleMeetupAttendance(meetupId: string, userEmail: string): LocalMeetup[] {
+  const meetups = getLocalMeetups();
+  const index = meetups.findIndex(m => m.id === meetupId);
+  if (index !== -1) {
+    const meetup = meetups[index];
+    const attendeeIndex = meetup.attendees.indexOf(userEmail);
+    if (attendeeIndex === -1) {
+      meetup.attendees.push(userEmail);
+    } else {
+      meetup.attendees.splice(attendeeIndex, 1);
+    }
+    meetups[index] = meetup;
+    saveItems(KEYS.LOCAL_MEETUPS, meetups);
+  }
+  return meetups;
+}
+
+
