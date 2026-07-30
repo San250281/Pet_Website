@@ -1,6 +1,6 @@
 {
-  "name": "Paws & Claws Care Engine",
-  "description": "Unified Service booking & fulfillment center with an interactive community board for pet owners.",
-  "requestFramePermissions": [],
+  "name": "Petlynk",
+  "description": "India's all-in-one digital platform for pet care services",
+  "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
