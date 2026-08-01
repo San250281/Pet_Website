@@ -1,6 +1,6 @@
 {
-  "name": "Petlynk",
-  "description": "India's all-in-one digital platform for pet care services",
-  "requestFramePermissions": ["geolocation"],
+  "name": "PetLynk - Simple Reference Page",
+  "description": "Official reference page for PetLynk Pvt. Ltd., India's pet care aggregator platform, featuring core service verticals, coverage network, and direct aggregator contact at petlynk9@gmail.com.",
+  "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

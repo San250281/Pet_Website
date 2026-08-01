@@ -1,124 +1,109 @@
-import React, { useState } from 'react';
-import { Heart, Send, Sparkles, MapPin, Phone, Mail } from 'lucide-react';
-import { INDIAN_CITIES } from '../data/mockData';
+import React from 'react';
+import { PawPrint, Mail, Phone, MapPin, ShieldCheck, Heart } from 'lucide-react';
 
-export const Footer: React.FC<{ onOpenBooking: () => void }> = ({ onOpenBooking }) => {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+interface FooterProps {
+  onScrollToSection: (sectionId: string) => void;
+}
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email.includes('@')) {
-      setSubscribed(true);
-      setEmail('');
-    }
-  };
-
+export const Footer: React.FC<FooterProps> = ({ onScrollToSection }) => {
   return (
-    <footer className="bg-gray-900 text-gray-300 pt-16 pb-12 transition-colors border-t border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-gray-800">
-          
-          {/* Brand Col */}
-          <div className="lg:col-span-2 space-y-4">
+    <footer className="bg-slate-950 text-slate-400 text-xs pt-12 pb-8 border-t border-slate-800">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
+          {/* Col 1: Brand */}
+          <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-2xl bg-[#FF6B35] flex items-center justify-center text-white shadow-md">
-                <Heart className="w-5 h-5 fill-white" />
+              <div className="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center text-white">
+                <PawPrint className="w-5 h-5" />
               </div>
-              <span className="text-2xl font-extrabold tracking-tight font-heading text-white">
-                Petlynk
+              <span className="text-lg font-black text-white tracking-tight font-display">
+                Pet<span className="text-teal-400">Lynk</span>
               </span>
             </div>
-            <p className="text-xs text-gray-400 leading-relaxed max-w-sm">
-              India's premier all-in-one digital pet care platform. Connecting pet parents with verified groomers, boarding resorts, walkers, veterinarians, and pet-friendly cafes.
+            <p className="text-slate-400 leading-relaxed text-[11px]">
+              PetLynk Pvt. Ltd. is India's premier integrated pet care aggregator platform. Connecting pet parents with verified vets, groomers, dog walkers, pet boarding resorts, and pet taxis.
             </p>
-
-            <div className="flex items-center gap-3 pt-2">
-              <div className="text-xs text-gray-400 flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-[#FF6B35]" /> Bengaluru • Mumbai • Delhi NCR
-              </div>
+            <div className="flex items-center gap-1.5 text-teal-400 font-semibold text-[11px]">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>100% Verified Partners • Secure Payments</span>
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">Services</h4>
-            <ul className="space-y-2 text-xs text-gray-400">
-              <li><button onClick={onOpenBooking} className="hover:text-[#FF6B35]">Doorstep Grooming</button></li>
-              <li><button onClick={onOpenBooking} className="hover:text-[#FF6B35]">Luxury Boarding</button></li>
-              <li><button onClick={onOpenBooking} className="hover:text-[#FF6B35]">GPS Dog Walking</button></li>
-              <li><button onClick={onOpenBooking} className="hover:text-[#FF6B35]">24/7 Vet Video Call</button></li>
-              <li><button onClick={onOpenBooking} className="hover:text-[#FF6B35]">Behavioral Training</button></li>
-              <li><button onClick={onOpenBooking} className="hover:text-[#FF6B35]">Pet Insurance Cover</button></li>
-            </ul>
+          {/* Col 2: Aggregator Contact Email Highlight */}
+          <div className="space-y-2">
+            <h4 className="text-white font-bold uppercase tracking-wider text-[11px]">
+              Aggregator Contact Desk
+            </h4>
+            <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
+              <span className="text-[10px] text-slate-400 block font-medium">Official Partner Email:</span>
+              <a
+                href="mailto:petlynk9@gmail.com"
+                className="text-teal-300 font-bold hover:underline text-sm block"
+              >
+                petlynk9@gmail.com
+              </a>
+              <p className="text-[10px] text-slate-400">
+                For clinic API integration, aggregator onboarding, franchise, and corporate partnerships.
+              </p>
+            </div>
           </div>
 
-          {/* Column 3: Company */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">Company</h4>
-            <ul className="space-y-2 text-xs text-gray-400">
-              <li><a href="#" className="hover:text-white">About Us</a></li>
-              <li><a href="#" className="hover:text-white">Careers (We're Hiring!)</a></li>
-              <li><a href="#" className="hover:text-white">Partner Provider Program</a></li>
-              <li><a href="#" className="hover:text-white">Pet Friendly Cafe Directory</a></li>
-              <li><a href="#" className="hover:text-white">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-white">Terms of Service</a></li>
-            </ul>
-          </div>
-
-          {/* Column 4: Newsletter */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">Stay Updated</h4>
-            <p className="text-xs text-gray-400">
-              Subscribe for pet health tips, seasonal discounts, and adoption events.
-            </p>
-
-            {!subscribed ? (
-              <form onSubmit={handleSubscribe} className="space-y-2">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter email address"
-                  className="w-full px-3.5 py-2.5 text-xs bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-hidden focus:border-[#FF6B35]"
-                />
-                <button
-                  type="submit"
-                  className="w-full bg-[#FF6B35] hover:bg-[#e05825] text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer"
-                >
-                  Subscribe
+          {/* Col 3: Navigation */}
+          <div className="space-y-2">
+            <h4 className="text-white font-bold uppercase tracking-wider text-[11px]">
+              Reference Links
+            </h4>
+            <ul className="space-y-1.5 text-[11px]">
+              <li>
+                <button onClick={() => onScrollToSection('hero')} className="hover:text-white transition-colors cursor-pointer">
+                  About PetLynk Pvt. Ltd.
                 </button>
-              </form>
-            ) : (
-              <p className="text-xs font-bold text-[#3BB273]">✓ Subscribed to Petlynk Pawsletter!</p>
-            )}
+              </li>
+              <li>
+                <button onClick={() => onScrollToSection('services')} className="hover:text-white transition-colors cursor-pointer">
+                  Core Services & Verticals
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onScrollToSection('network')} className="hover:text-white transition-colors cursor-pointer">
+                  Operating Cities in India
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onScrollToSection('contact')} className="hover:text-white transition-colors font-bold text-teal-400 cursor-pointer">
+                  Contact Aggregator Desk (petlynk9@gmail.com)
+                </button>
+              </li>
+            </ul>
           </div>
 
-        </div>
-
-        {/* City Directory */}
-        <div className="pt-8 pb-8 border-b border-gray-800 text-xs">
-          <span className="font-bold text-white block mb-2">Pet Care Across Major Indian Cities:</span>
-          <div className="flex flex-wrap gap-2 text-gray-400 text-[11px]">
-            {INDIAN_CITIES.map(c => (
-              <span key={c} className="hover:text-white cursor-pointer">{c} Pet Care •</span>
-            ))}
+          {/* Col 4: Corporate Offices */}
+          <div className="space-y-2">
+            <h4 className="text-white font-bold uppercase tracking-wider text-[11px]">
+              Corporate Offices
+            </h4>
+            <div className="space-y-2 text-[11px] text-slate-400">
+              <div className="flex items-start gap-2">
+                <MapPin className="w-3.5 h-3.5 text-teal-400 shrink-0 mt-0.5" />
+                <span>Indiranagar, Bengaluru, KA 560038</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                <span>1800-PET-LYNK (+91 98765 43210)</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
-          <p>© {new Date().getFullYear()} Petlynk Technologies Pvt. Ltd. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <a href="#" className="hover:text-white">Instagram</a>
-            <a href="#" className="hover:text-white">LinkedIn</a>
-            <a href="#" className="hover:text-white">YouTube</a>
-            <a href="#" className="hover:text-white">Twitter</a>
-          </div>
+        {/* Bottom copyright */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
+          <span>© 2026 PetLynk Pvt. Ltd. All rights reserved.</span>
+          <span className="flex items-center gap-1">
+            Built with <Heart className="w-3 h-3 text-rose-500 fill-rose-500" /> for Indian Pet Parents & Aggregators
+          </span>
         </div>
-
       </div>
     </footer>
   );
 };
+

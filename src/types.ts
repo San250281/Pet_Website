@@ -1,131 +1,132 @@
-export type PetSpecies = 'Dog' | 'Cat' | 'Bird' | 'Other';
+export type UserRole = 'owner' | 'provider' | 'admin';
+
+export type ServiceCategory = 'vet' | 'grooming' | 'walking' | 'boarding' | 'training' | 'taxi';
 
 export interface ServiceItem {
   id: string;
-  title: string;
-  icon: string;
-  color: string;
-  lightBg: string;
-  tag: string;
-  priceRange: string;
-  shortDesc: string;
-  longDesc: string;
-  badge?: string;
-  popularFeatures: string[];
-  illustrationUrl: string;
+  name: string;
+  description: string;
+  price: number;
+  durationMinutes: number;
+  isHomeService: boolean;
+  category: ServiceCategory;
 }
 
-export interface Provider {
+export interface ServiceProvider {
   id: string;
   name: string;
-  roleTitle: string;
-  photo: string;
-  category: 'Grooming' | 'Boarding' | 'Walking' | 'Training' | 'Vet' | 'Cafes';
+  tagline: string;
+  category: ServiceCategory;
   rating: number;
   reviewCount: number;
-  experienceYears: number;
-  distanceKm: number;
   city: string;
-  area: string;
-  priceInr: number;
-  priceUnit: string;
-  availabilityStatus: 'Available Today' | 'Next Available Tomorrow' | 'Booking Fast';
-  verified: boolean;
-  bio: string;
-  badges: string[];
-  servicesOffered: string[];
-}
-
-export interface Cafe {
-  id: string;
-  name: string;
-  city: string;
-  area: string;
-  image: string;
-  rating: number;
-  reviewCount: number;
+  locality: string;
   address: string;
-  priceForTwo: number;
-  petPolicy: {
-    offLeashZone: boolean;
-    pupMenu: boolean;
-    waterBowls: boolean;
-    outdoorSeating: boolean;
-    indoorAllowed: boolean;
-  };
-  features: string[];
-  couponCode?: string;
-  discountText?: string;
+  distanceKm: number;
+  imageUrl: string;
+  isVerified: boolean;
+  isExpressBooking: boolean;
+  offersHomeService: boolean;
+  startingPrice: number;
+  phone: string;
+  email: string;
+  about: string;
+  operatingHours: string;
+  services: ServiceItem[];
+  availableSlotsToday: string[];
+}
+
+export interface Pet {
+  id: string;
+  name: string;
+  species: 'dog' | 'cat' | 'bird' | 'rabbit' | 'other';
+  breed: string;
+  ageYears: number;
+  weightKg: number;
+  gender: 'Male' | 'Female';
+  imageUrl: string;
+  microchipId?: string;
+  allergies?: string[];
+  notes?: string;
+  vaccinations: {
+    name: string;
+    dateAdministered: string;
+    nextDueDate: string;
+    status: 'Up to Date' | 'Due Soon' | 'Overdue';
+  }[];
+}
+
+export type BookingStatus = 'pending' | 'confirmed' | 'en_route' | 'in_progress' | 'completed' | 'cancelled';
+
+export interface Booking {
+  id: string;
+  providerId: string;
+  providerName: string;
+  providerCategory: ServiceCategory;
+  serviceId: string;
+  serviceName: string;
+  petId: string;
+  petName: string;
+  petSpecies: string;
+  date: string;
+  timeSlot: string;
+  isRecurring: boolean;
+  recurringFrequency?: 'Daily' | 'Weekly' | 'Bi-Weekly' | 'Monthly';
+  totalAmount: number;
+  discountAmount: number;
+  finalAmount: number;
+  paymentMethod: 'UPI' | 'Card' | 'NetBanking' | 'Wallet' | 'Cash';
+  paymentStatus: 'Paid' | 'Pending' | 'Refunded';
+  status: BookingStatus;
+  statusHistory: {
+    status: BookingStatus;
+    timestamp: string;
+    note: string;
+  }[];
+  address: string;
+  specialInstructions?: string;
+  createdAt: string;
+  ratingGiven?: number;
+  reviewText?: string;
+}
+
+export interface AggregatorInquiry {
+  id: string;
+  ticketId: string;
+  name: string;
+  email: string;
+  phone: string;
+  category: 'Aggregator Partnership' | 'Service Provider Onboarding' | 'Customer Support' | 'Franchise & Business' | 'Corporate / Sponsorship';
+  company?: string;
+  city: string;
+  message: string;
+  petDetails?: string;
+  status: 'New' | 'In Review' | 'Resolved';
+  createdAt: string;
+}
+
+export interface PromoCode {
+  code: string;
+  discountType: 'percentage' | 'fixed';
+  discountValue: number;
+  minBookingValue: number;
+  maxDiscount?: number;
+  description: string;
+  validTill: string;
+  categoryRestriction?: ServiceCategory;
 }
 
 export interface CommunityPost {
   id: string;
   authorName: string;
+  authorRole: string;
   authorAvatar: string;
-  authorPet: string;
-  timeAgo: string;
+  petName?: string;
+  title: string;
   content: string;
-  image?: string;
+  imageUrl?: string;
   likes: number;
   commentsCount: number;
-  shares: number;
-  category: 'Pet Care Tips' | 'Adoptions' | 'Health & Q&A' | 'Meetups';
-  isLiked?: boolean;
-  isSaved?: boolean;
-  commentsList: Array<{
-    id: string;
-    author: string;
-    avatar: string;
-    text: string;
-    timeAgo: string;
-  }>;
-}
-
-export interface Testimonial {
-  id: string;
-  name: string;
-  persona: 'Pet Owner' | 'Veterinarian' | 'Trainer' | 'Cafe Owner';
-  petInfo: string;
-  avatar: string;
-  comment: string;
-  rating: number;
-  verified: boolean;
-  location: string;
-}
-
-export interface BookingData {
-  petName: string;
-  petType: PetSpecies;
-  petBreed: string;
-  petAge: string;
-  serviceId: string;
-  packageId: string;
-  providerId: string;
-  date: string;
-  timeSlot: string;
-  notes: string;
-  address: string;
-  city: string;
-  phone: string;
-  paymentMethod: 'UPI' | 'Card' | 'NetBanking' | 'CashAfterService';
-  appliedCoupon: string;
-  discountAmount: number;
-  totalAmount: number;
-}
-
-export interface UserPetRecord {
-  id: string;
-  name: string;
-  species: PetSpecies;
-  breed: string;
-  ageYears: number;
-  weightKg: number;
-  microchipId: string;
-  photo: string;
-  vaccinations: Array<{
-    name: string;
-    dateGiven: string;
-    nextDue: string;
-    status: 'Up to Date' | 'Due Soon' | 'Overdue';
-  }>;
+  timestamp: string;
+  category: 'Tip' | 'Question' | 'Adoption' | 'Story';
 }
